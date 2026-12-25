@@ -93,5 +93,15 @@ class TestReadCsv(unittest.TestCase):
         self.assertEqual(cols, ["k"])
 
 
+class TestKeyCollisions(unittest.TestCase):
+    def test_duplicate_key_identifies_input(self):
+        rows = [{"id": "42", "name": "first"}, {"id": "42", "name": "last"}]
+        with self.assertRaisesRegex(ValueError, "old.*duplicate.*id.*42"):
+            diff(rows, rows[1:], "id")
+        with self.assertRaisesRegex(ValueError, "new.*duplicate.*id.*42"):
+            diff(rows[1:], rows, "id")
+        self.assertEqual(len(diff(rows[:1], rows[1:], "id").changed), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
