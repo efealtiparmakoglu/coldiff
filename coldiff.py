@@ -34,11 +34,19 @@ def read_csv(path: str, delimiter: str = ",") -> tuple[list[str], list[dict]]:
 
 
 def diff(old: list[dict], new: list[dict], key: str, columns: list[str] | None = None):
-    for row in old + new:
-        if key not in row:
-            raise ValueError(f"key column {key!r} missing in input")
-    old_by = {r[key]: r for r in old}
-    new_by = {r[key]: r for r in new}
+    def index(rows, side):
+        by_key = {}
+        for row in rows:
+            if key not in row:
+                raise ValueError(f"key column {key!r} missing in input")
+            value = row[key]
+            if value in by_key:
+                raise ValueError(f"{side} input has duplicate {key!r} value {value!r}")
+            by_key[value] = row
+        return by_key
+
+    old_by = index(old, "old")
+    new_by = index(new, "new")
 
     d = Diff(added=[], removed=[], changed=[])
     for r in new:
